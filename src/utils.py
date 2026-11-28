@@ -9,7 +9,7 @@ from src.exception import CustomException
 
 def fetch_data(db_name, c_name):
     try:
-        uri = 'mongodb+srv://Piyush:cUxjKK4nwQVaHuK4@cluster0.opvarp6.mongodb.net/?retryWrites=true&w=majority'
+        uri = os.environ['MONGODB_URI']  # set this in your shell; never commit credentials
         client = MongoClient(uri)
         collection = client[db_name][c_name]
         df = pandas.DataFrame(list(collection.find()))
