@@ -1,36 +1,26 @@
-# Credit_Card_Fraud_Detection
-* The Dataset has:
-* -----Column----------------------------Non-Null Count----Dtype
-* 0----LIMIT_BAL-------------------------1001 non-null---- int64
-* 1----SEX-------------------------------1001 non-null----int64
-* 2----EDUCATION-------------------------1001 non-null----int64
-* 3----MARRIAGE--------------------------1001 non-null----int64
-* 4----AGE-------------------------------1001 non-null----int64
-* 5----PAY_0-----------------------------1001 non-null----int64
-* 6----PAY_2-----------------------------1001 non-null----int64
-* 7----PAY_3-----------------------------1001 non-null----int64
-* 8----PAY_4-----------------------------1001 non-null----int64
-* 9----PAY_5-----------------------------1001 non-null----int64
-* 10---PAY_6-----------------------------1001 non-null----int64
-* 11---BILL_AMT1-------------------------1001 non-null----int64
-* 12---BILL_AMT2-------------------------1001 non-null----int64
-* 13---BILL_AMT3-------------------------1001 non-null----int64
-* 14---BILL_AMT4-------------------------1001 non-null----int64
-* 15---BILL_AMT5-------------------------1001 non-null----int64
-* 16---BILL_AMT6-------------------------1001 non-null----int64
-* 17---PAY_AMT1--------------------------1001 non-null----int64
-* 18---PAY_AMT2--------------------------1001 non-null----int64
-* 19---PAY_AMT3--------------------------1001 non-null----int64
-* 20---PAY_AMT4--------------------------1001 non-null----int64
-* 21---PAY_AMT5--------------------------1001 non-null----int64
-* 22---PAY_AMT6--------------------------1001 non-null----int64
-* 23---default payment next month--------1001 non-null----int64
-###### The dataset is cleaned with no missing values, The model is selected by experimenting in EDA.ipynb file in notebook folder
-#### Dataset is taken from Kaggle and stored in mongodb
-#### My Terminal Comands
-01. python -m venv env
-02. Set-ExecutionPolicy Bypass -Scope Process
-03. env\Scripts\activate
-04. python upload.py
-05. python setup.py install
-06. python app.py
+# Credit Card Default Prediction: End-to-End ML Pipeline
+
+Predicts whether a credit-card client will **default on next month's payment** from their credit limit, demographics, repayment status and bill/payment history (a 1,001-row Kaggle sample of the UCI "Default of Credit Card Clients" dataset, 21% positive class).
+
+> The repository name says "fraud", but the task is payment-default prediction.
+
+## What it does
+- **Ingestion:** data stored in MongoDB Atlas, pulled into pandas, split into train/test (`src/components/ingestion.py`).
+- **Preprocessing:** scikit-learn pipeline with `StandardScaler`, saved with `dill` (`src/components/processing.py`).
+- **Model:** Random Forest (80 trees, depth 8), chosen after experiments in `notebook/EDA.ipynb` (`src/components/trainer.py`).
+- **Serving:** Flask app. `GET /train` retrains; `/predict` takes a CSV upload and returns it with a predicted class column.
+- **Delivery:** Dockerfile and a GitHub Actions workflow that builds the image and pushes it to Amazon ECR. The CI lint/test steps are placeholders.
+
+## Run locally
+```bash
+pip install -r requirements.txt
+export MONGODB_URI="mongodb+srv://<user>:<password>@<cluster>/"   # never commit credentials
+python upload.py      # one-off: load notebook/ccFraud.csv into MongoDB
+python app.py         # http://localhost:8089/train  and  /predict
+```
+
+## Limitations
+- Small sample (1,001 rows) and accuracy-only evaluation on an imbalanced target; recall/F1 and class weighting would be the next step.
+- Built in 2023 as part of the PW Skills Data Science Masters programme.
+
+**Stack:** Python · pandas · scikit-learn · Flask · MongoDB · Docker · GitHub Actions · AWS ECR
